@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#134e4a"/>
+      <stop offset="55%" stop-color="#15803d"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="130" cy="85" r="38" fill="#fef08a" opacity="0.85"/>
+  <!-- Forest hills -->
+  <path d="M0 245 Q170 150 340 220 T640 195 L640 400 L0 400 Z" fill="#14532d" opacity="0.75"/>
+  <path d="M0 300 Q220 225 450 280 T640 260 L640 400 L0 400 Z" fill="#052e16"/>
+  <!-- Winding scenic trail -->
+  <path d="M235 400 C275 340 385 330 355 275 C325 220 245 215 310 165" fill="none" stroke="#fed7aa" stroke-width="26" stroke-linecap="round" opacity="0.9"/>
+  <path d="M235 400 C275 340 385 330 355 275 C325 220 245 215 310 165" fill="none" stroke="#f97316" stroke-width="6" stroke-dasharray="14 12" stroke-linecap="round"/>
+  <!-- Location pin at trail end -->
+  <g transform="translate(310, 128)">
+    <path d="M0 34 C-16 14 -20 4 -20 -6 A20 20 0 1 1 20 -6 C20 4 16 14 0 34 Z" fill="#f97316" stroke="#fff" stroke-width="3"/>
+    <circle cx="0" cy="-6" r="7" fill="#fff"/>
+  </g>
+</svg>

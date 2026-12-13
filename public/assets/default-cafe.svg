@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f5132"/>
+      <stop offset="55%" stop-color="#1f7a53"/>
+      <stop offset="100%" stop-color="#40916c"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#sky)"/>
+  <circle cx="520" cy="88" r="46" fill="url(#sun)" opacity="0.9"/>
+  <path d="M0 290 Q140 190 280 250 T640 230 L640 400 L0 400 Z" fill="#14532d" opacity="0.65"/>
+  <path d="M0 320 Q200 245 410 300 T640 285 L640 400 L0 400 Z" fill="#0d3b23"/>
+  <!-- Cozy wooden cafe cabin -->
+  <g transform="translate(215, 165)">
+    <polygon points="-16,65 105,-5 226,65" fill="#7c2d12"/>
+    <polygon points="-6,65 105,6 216,65" fill="#9a3412"/>
+    <rect x="14" y="65" width="182" height="105" rx="6" fill="#d97706"/>
+    <rect x="14" y="65" width="182" height="14" fill="#b45309"/>
+    <!-- Warm glowing windows & door -->
+    <rect x="34" y="92" width="44" height="46" rx="4" fill="#fef3c7"/>
+    <line x1="56" y1="92" x2="56" y2="138" stroke="#92400e" stroke-width="3"/>
+    <line x1="34" y1="115" x2="78" y2="115" stroke="#92400e" stroke-width="3"/>
+    <rect x="92" y="96" width="38" height="74" rx="4" fill="#78350f"/>
+    <circle cx="122" cy="134" r="3.5" fill="#fcd34d"/>
+    <rect x="142" y="92" width="40" height="46" rx="4" fill="#fef3c7"/>
+    <!-- Coffee steam icon above roof -->
+    <g transform="translate(88, -46)" fill="none" stroke="#fef3c7" stroke-width="4" stroke-linecap="round">
+      <path d="M6 26 Q0 14 8 4"/>
+      <path d="M18 26 Q12 14 20 4"/>
+      <path d="M30 26 Q24 14 32 4"/>
+    </g>
+  </g>
+  <!-- Pine trees -->
+  <g fill="#064e3b">
+    <polygon points="90,340 120,240 150,340"/>
+    <polygon points="100,290 120,220 140,290"/>
+    <polygon points="490,345 525,235 560,345"/>
+    <polygon points="502,292 525,215 548,292"/>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "name": "cafe-scenic-map",
+  "version": "1.0.0",
+  "description": "Offline-capable & online-enhanced satellite trail map for Cafe & nearby scenic spots",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "tiles": "python3 scripts/download_tiles.py"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "leaflet": "^1.9.4",
+    "multer": "^2.0.0",
+    "sharp": "^0.34.0"
+  }
+}

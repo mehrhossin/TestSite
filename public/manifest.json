@@ -1,0 +1,18 @@
+{
+  "name": "نقشه گردشگری و مسیریابی کافه",
+  "short_name": "نقشه کافه",
+  "description": "نقشه ماهواره‌ای آفلاین و آنلاین کافه و مسیرهای دیدنی اطراف",
+  "start_url": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "fa",
+  "background_color": "#0d2818",
+  "theme_color": "#14532d",
+  "icons": [
+    {
+      "src": "/assets/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

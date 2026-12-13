@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#14532d" />
+  <title>نقشه گردشگری و مسیریابی کافه</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/assets/icon-192.svg" />
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <!-- Fullscreen Satellite Map -->
+  <div id="map" class="map-canvas" role="application" aria-label="نقشه ماهواره‌ای کافه و مسیرهای دیدنی"></div>
+
+  <!-- Top Floating Header -->
+  <header class="top-bar">
+    <button type="button" id="btnCafeHeader" class="cafe-header-pill" title="مشاهده اطلاعات و عکس‌های کافه">
+      <img id="headerCafeImg" src="/assets/default-cafe.svg" alt="عکس کافه" />
+      <div class="cafe-header-text">
+        <span id="headerCafeName" class="cafe-header-name">کافه طبیعت</span>
+        <span class="cafe-header-hint">مشاهده عکس‌ها و کافه</span>
+      </div>
+    </button>
+
+    <div class="top-bar-actions">
+      <button type="button" id="btnNetworkMode" class="net-pill is-online" title="وضعیت نقشه لوکال یا آنلاین">
+        <span class="net-dot"></span>
+        <span>آنلاین + جزئیات</span>
+      </button>
+      <button type="button" id="btnAdminToggle" class="admin-pill" title="ورود مدیر">
+        <span class="btn-icon">🔐</span>
+        <span>ورود مدیر</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Live GPS Status Pill (appears once GPS is active) -->
+  <div id="gpsStatusPill" class="gps-status-pill hidden"></div>
+
+  <!-- Left Side Map Quick Action Stack -->
+  <div class="map-side-controls">
+    <button type="button" id="btnMyLocation" class="map-fab map-fab-gps" title="پیدا کردن موقعیت فعلی من روی نقشه">
+      <span class="fab-icon">🎯</span>
+      <span class="fab-label">موقعیت من</span>
+    </button>
+    <button type="button" id="btnCenterCafe" class="map-fab" title="نمایش محل کافه">
+      <span class="fab-icon">☕</span>
+      <span class="fab-label">کافه</span>
+    </button>
+    <button type="button" id="btnFitBounds" class="map-fab" title="نمایش کامل محدوده نقشه">
+      <span class="fab-icon">🗺️</span>
+      <span class="fab-label">کل محدوده</span>
+    </button>
+  </div>
+
+  <!-- Bottom Visitor Controls -->
+  <div id="visitorBottomControls" class="bottom-controls">
+    <!-- Primary Big Navigation Button (visible when no route is selected) -->
+    <button type="button" id="btnOpenRoutes" class="nav-cta-btn">
+      <span class="nav-cta-icon">🧭</span>
+      <span class="nav-cta-text">مسیریابی و مسیرهای دیدنی</span>
+      <span id="routesCountBadge" class="nav-count-badge hidden">۰</span>
+    </button>
+
+    <!-- Active Route Banner (visible when a route is selected) -->
+    <div id="activeRouteBanner" class="active-route-banner hidden">
+      <img id="activeRouteImg" class="active-route-thumb" src="/assets/default-route.svg" alt="عکس مسیر" />
+      <div class="active-route-info">
+        <div class="active-route-title-row">
+          <span id="activeRouteDot" class="color-dot"></span>
+          <strong id="activeRouteName">نام مسیر</strong>
+        </div>
+        <div id="activeRouteMeta" class="active-route-meta"></div>
+      </div>
+      <div class="active-route-actions">
+        <button type="button" id="btnSwitchRoute" class="btn btn-sm btn-secondary">مسیر دیگر</button>
+        <button type="button" id="btnClearActiveRoute" class="btn btn-sm btn-outline" title="بستن مسیر">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Admin Live Recording Bar (GPS / Map Drawing / POI Picking) -->
+  <div id="recordingBar" class="recording-bar">
+    <div class="recording-bar-head">
+      <div>
+        <div id="recordingBarTitle" class="recording-bar-title">📡 ثبت زنده مسیر با GPS</div>
+        <div id="recordingBarStats" class="recording-bar-stats">نقاط ثبت‌شده: ۰ • طول مسیر: ۰ متر</div>
+      </div>
+      <button type="button" id="btnRecordCancel" class="btn btn-sm btn-danger-soft">انصراف</button>
+    </div>
+    <div class="recording-bar-buttons">
+      <button type="button" id="btnRecordGpsPoint" class="btn btn-gps-capture flex-1">
+        📍 ثبت پوینت (موقعیت فعلی)
+      </button>
+      <button type="button" id="btnRecordUndo" class="btn btn-outline">↩️ حذف آخرین</button>
+      <button type="button" id="btnRecordFinish" class="btn btn-primary">✅ پایان مسیر</button>
+    </div>
+  </div>
+
+  <!-- Visitor Routes Bottom Sheet ("مسیریابی") -->
+  <div id="routesSheetBackdrop" class="sheet-backdrop"></div>
+  <aside id="routesSheet" class="bottom-sheet" aria-label="لیست مسیرهای دیدنی">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <h3>🧭 مسیرهای گردشگری و دیدنی</h3>
+        <p>با یک کلیک مسیر دلخواه را روی نقشه ماهواره‌ای ببینید</p>
+      </div>
+      <button type="button" id="btnCloseRoutesSheet" class="icon-close-btn" aria-label="بستن">✕</button>
+    </div>
+    <div id="routesListContainer" class="sheet-body"></div>
+  </aside>
+
+  <!-- Cafe Info & Photo Gallery Modal -->
+  <div id="cafeModal" class="modal-overlay">
+    <div class="modal-card modal-cafe">
+      <button type="button" id="btnCloseCafeModal" class="modal-floating-close" aria-label="بستن">✕</button>
+      <div class="cafe-gallery">
+        <img id="cafeGalleryMain" class="cafe-gallery-main" src="/assets/default-cafe.svg" alt="تصویر کافه" />
+        <button type="button" id="btnCafePrevPhoto" class="gallery-nav prev hidden" aria-label="عکس قبلی">❮</button>
+        <button type="button" id="btnCafeNextPhoto" class="gallery-nav next hidden" aria-label="عکس بعدی">❯</button>
+        <span id="cafeGalleryCounter" class="gallery-counter hidden">۱ / ۱</span>
+      </div>
+      <div id="cafeGalleryThumbs" class="gallery-thumbs"></div>
+      <div class="cafe-modal-body">
+        <h3 id="cafeModalName">کافه طبیعت</h3>
+        <p id="cafeModalSubtitle" class="cafe-modal-sub"></p>
+        <div id="cafeModalMeta" class="cafe-modal-meta"></div>
+        <p id="cafeModalDesc" class="cafe-modal-desc"></p>
+        <button type="button" id="btnFocusCafeFromModal" class="btn btn-primary btn-block">
+          ☕ نمایش موقعیت کافه روی نقشه
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="loginModal" class="modal-overlay">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>🔐 ورود به بخش مدیریت</h3>
+        <button type="button" id="btnCloseLogin" class="icon-close-btn">✕</button>
+      </div>
+      <form id="loginForm" class="modal-body">
+        <div class="form-group">
+          <label for="loginUsername">نام کاربری</label>
+          <input id="loginUsername" type="text" dir="ltr" autocomplete="username" placeholder="admin" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">رمز عبور</label>
+          <input id="loginPassword" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required />
+        </div>
+        <div id="loginError" class="form-error"></div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">ورود مدیر</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Control Panel Drawer -->
+  <aside id="adminPanel" class="admin-drawer" aria-label="پنل مدیریت">
+    <div class="admin-drawer-header">
+      <div>
+        <h3>⚙️ پنل مدیریت نقشه کافه</h3>
+        <span class="admin-sub">ثبت مسیر، ویرایش عکس‌ها و مدیریت کافه</span>
+      </div>
+      <div class="admin-header-btns">
+        <button type="button" id="btnAdminLogout" class="btn btn-xs btn-danger-soft">خروج</button>
+        <button type="button" id="btnCloseAdminPanel" class="icon-close-btn">✕</button>
+      </div>
+    </div>
+
+    <nav class="admin-tabs">
+      <button type="button" class="admin-tab-btn active" data-tab="record">📡 ثبت مسیر</button>
+      <button type="button" class="admin-tab-btn" data-tab="routes">🗺️ مسیرها</button>
+      <button type="button" class="admin-tab-btn" data-tab="pois">📍 نقاط دیدنی</button>
+      <button type="button" class="admin-tab-btn" data-tab="cafe">☕ کافه</button>
+    </nav>
+
+    <div id="adminPanelBody" class="admin-drawer-body"></div>
+  </aside>
+
+  <!-- Create / Edit Route Modal -->
+  <div id="routeFormModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="routeModalTitle">ذخیره مسیر جدید</h3>
+        <button type="button" id="btnCloseRouteModal" class="icon-close-btn">✕</button>
+      </div>
+      <form id="routeForm" class="modal-body">
+        <div id="routePointsSummary" class="info-banner"></div>
+
+        <div class="form-group">
+          <label for="routeNameInput">نام مسیر *</label>
+          <input id="routeNameInput" type="text" required maxlength="80" placeholder="مثلاً: مسیر آبشار جنگلی" />
+        </div>
+
+        <div class="form-group">
+          <label for="routeDescInput">توضیح کوتاه (اختیاری)</label>
+          <textarea id="routeDescInput" rows="2" maxlength="400" placeholder="توضیح ساده برای راهنمایی گردشگران..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="routeDifficultyInput">سطح مسیر</label>
+            <select id="routeDifficultyInput">
+              <option value="easy">آسان (مناسب همه سنین)</option>
+              <option value="medium">متوسط</option>
+              <option value="hard">کوهستانی / چالشی</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label>رنگ خط مسیر روی نقشه</label>
+            <input id="routeColorInput" type="hidden" value="#f97316" />
+            <div id="routeColorSwatches" class="color-swatches"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>عکس مسیر (تغییر سایز خودکار)</label>
+          <div class="photo-upload-box">
+            <img id="routePhotoPreview" class="photo-upload-preview" src="/assets/default-route.svg" alt="پیش‌نمایش عکس مسیر" />
+            <div class="photo-upload-controls">
+              <label for="routePhotoInput" class="btn btn-sm btn-secondary">📷 انتخاب / تغییر عکس</label>
+              <input id="routePhotoInput" type="file" accept="image/*" hidden />
+              <button type="button" id="btnResetRoutePhoto" class="btn btn-sm btn-outline hidden">بازگشت به عکس پیش‌فرض</button>
+              <span class="hint-text">اگر عکسی انتخاب نکنید، عکس پیش‌فرض نمایش داده می‌شود.</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="btnSubmitRouteForm" class="btn btn-primary btn-block btn-lg">ذخیره مسیر</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create / Edit Base Map POI Modal -->
+  <div id="poiFormModal" class="modal-overlay">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="poiModalTitle">ثبت مکان دیدنی</h3>
+        <button type="button" id="btnClosePoiModal" class="icon-close-btn">✕</button>
+      </div>
+      <form id="poiForm" class="modal-body">
+        <div class="form-group">
+          <label for="poiNameInput">نام مکان *</label>
+          <input id="poiNameInput" type="text" required maxlength="80" placeholder="مثلاً: چشمه قدیمی یا چشم‌انداز دره" />
+        </div>
+        <div class="form-group">
+          <label for="poiCategoryInput">نوع مکان</label>
+          <select id="poiCategoryInput">
+            <option value="spot">🌿 مکان دیدنی</option>
+            <option value="viewpoint">🏔️ منظره و چشم‌انداز</option>
+            <option value="waterfall">💧 آبشار</option>
+            <option value="spring">⛲ چشمه آب</option>
+            <option value="gazebo">⛺ آلاچیق و استراحتگاه</option>
+            <option value="parking">🅿️ پارکینگ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="poiDescInput">توضیح کوتاه (اختیاری)</label>
+          <textarea id="poiDescInput" rows="2" maxlength="300" placeholder="اطلاعات کوتاه درباره این مکان..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="poiPhotoInput">عکس مکان (اختیاری - تنظیم سایز خودکار)</label>
+          <input id="poiPhotoInput" type="file" accept="image/*" />
+          <img id="poiPhotoPreview" class="poi-preview-img hidden" alt="پیش‌نمایش" />
+        </div>
+        <button type="submit" id="btnSubmitPoiForm" class="btn btn-primary btn-block btn-lg">ذخیره مکان</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/image-utils.js"></script>
+  <script src="/js/map-engine.js"></script>
+  <script src="/js/admin.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
